@@ -1,0 +1,28 @@
+#ifndef _BOARD_CONFIG_H_
+#define _BOARD_CONFIG_H_
+
+#include <driver/gpio.h>
+
+#define AUDIO_INPUT_SAMPLE_RATE  24000
+#define AUDIO_OUTPUT_SAMPLE_RATE 24000
+
+// Pin I2S (INMP441 + MAX98357A)
+#define AUDIO_I2S_GPIO_MCLK GPIO_NUM_NC
+#define AUDIO_I2S_GPIO_WS   GPIO_NUM_7
+#define AUDIO_I2S_GPIO_BCLK GPIO_NUM_6
+#define AUDIO_I2S_GPIO_DIN  GPIO_NUM_21  // ke DIN MAX98357A (data keluar ESP32)
+#define AUDIO_I2S_GPIO_DOUT GPIO_NUM_20  // dari SD INMP441 (data masuk ESP32)
+
+// Pin I2C untuk OLED SSD1306
+#define DISPLAY_I2C_SDA_PIN GPIO_NUM_0
+#define DISPLAY_I2C_SCL_PIN GPIO_NUM_1
+#define DISPLAY_WIDTH       128
+#define DISPLAY_HEIGHT      64
+#define DISPLAY_MIRROR_X    true
+#define DISPLAY_MIRROR_Y    true
+
+// Tombol & LED ESP32-C3 Super Mini
+#define BUILTIN_LED_GPIO GPIO_NUM_8
+#define BOOT_BUTTON_GPIO GPIO_NUM_9
+
+#endif // _BOARD_CONFIG_H_
