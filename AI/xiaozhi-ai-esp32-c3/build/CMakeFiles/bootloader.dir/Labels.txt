@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/CMakeFiles/bootloader
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/CMakeFiles/bootloader.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/CMakeFiles/bootloader-complete.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule
