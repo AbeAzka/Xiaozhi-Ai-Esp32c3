@@ -2,89 +2,340 @@
 #include "assets/lang_config.h"
 #include "lvgl_font.h"
 #include "lvgl_theme.h"
-#include "settings.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cstring>
 #include <string>
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <esp_err.h>
 #include <esp_log.h>
 #include <esp_lvgl_port.h>
-#include <material_symbols.h>
-#include <noto_emoji.h>
+#include <esp_random.h>
+#include <font_awesome.h>
 
 #define TAG "OledDisplay"
 
 LV_FONT_DECLARE(BUILTIN_TEXT_FONT);
 LV_FONT_DECLARE(BUILTIN_ICON_FONT);
-LV_FONT_DECLARE(font_material_symbols_30_1);
-LV_FONT_DECLARE(font_noto_emoji_30_1);
+LV_FONT_DECLARE(font_awesome_30_1);
 
 namespace {
 
-std::string ToLowerAscii(const std::string& s) {
-    std::string out = s;
-    std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
-    return out;
-}
-
-bool IsWifiConfigMessage(const std::string& text) {
-    std::string low = ToLowerAscii(text);
-    return (low.find("wifi") != std::string::npos ||
-            low.find("hotspot") != std::string::npos ||
-            low.find("192.168.4.1") != std::string::npos ||
-            low.find("xiaozhi-") != std::string::npos ||
-            low.find("konfigurasi") != std::string::npos ||
-            low.find("config") != std::string::npos ||
-            low.find("provision") != std::string::npos);
-}
-
-bool IsWifiConnectingMessage(const std::string& text) {
-    std::string low = ToLowerAscii(text);
-    return (low.find("connecting") != std::string::npos ||
-            low.find("menghubungkan") != std::string::npos ||
-            low.find("connect to wifi") != std::string::npos ||
-            low.find("mau connect") != std::string::npos ||
-            low.find("nyambung") != std::string::npos ||
-            (low.find("wifi") != std::string::npos &&
-             (low.find("connect") != std::string::npos || low.find("join") != std::string::npos)));
-}
-
-bool IsListeningMessage(const std::string& text) {
-    std::string low = ToLowerAscii(text);
-    return (low.find("listen") != std::string::npos ||
-            low.find("mendengarkan") != std::string::npos);
-}
-
-bool IsIdleOrActiveNonListening(const std::string& text) {
-    std::string low = ToLowerAscii(text);
-    return (low.find("connected") != std::string::npos ||
-            low.find("idle") != std::string::npos ||
-            low.find("standby") != std::string::npos ||
-            low.find("think") != std::string::npos ||
-            low.find("speak") != std::string::npos);
-}
-
-std::string FormatCompactWifiText(const std::string& raw) {
-    std::string low = ToLowerAscii(raw);
-    auto pos_ap = low.find("xiaozhi-");
-    if (pos_ap != std::string::npos) {
-        size_t len = std::min<size_t>(13, raw.size() - pos_ap);
-        std::string ap = raw.substr(pos_ap, len);
-        return "Wi-Fi: " + ap + " | 192.168.4.1";
+bool ContainsCaseInsensitive(const char* haystack, const char* needle) {
+    if (haystack == nullptr || needle == nullptr || needle[0] == '\0') {
+        return false;
     }
-    if (raw.find("192.168.4.1") != std::string::npos) {
+    size_t n_len = std::strlen(needle);
+    for (const char* p = haystack; *p != '\0'; ++p) {
+        size_t i = 0;
+        while (i < n_len && p[i] != '\0') {
+            unsigned char c1 = static_cast<unsigned char>(p[i]);
+            unsigned char c2 = static_cast<unsigned char>(needle[i]);
+            if (std::tolower(c1) != std::tolower(c2)) {
+                break;
+            }
+            ++i;
+        }
+        if (i == n_len) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool IsWifiConnectedOrHasSsid(const char* text) {
+    if (text == nullptr || text[0] == '\0') {
+        return false;
+    }
+    return ContainsCaseInsensitive(text, "connected") ||
+           ContainsCaseInsensitive(text, "ssid:") ||
+           ContainsCaseInsensitive(text, "ssid ") ||
+           ContainsCaseInsensitive(text, "standby");
+}
+
+bool IsWifiConfigMessage(const char* text) {
+    if (text == nullptr || text[0] == '\0' || IsWifiConnectedOrHasSsid(text)) {
+        return false;
+    }
+    return ContainsCaseInsensitive(text, "wifi") ||
+           ContainsCaseInsensitive(text, "hotspot") ||
+           ContainsCaseInsensitive(text, "192.168.4.1") ||
+           ContainsCaseInsensitive(text, "xiaozhi-") ||
+           ContainsCaseInsensitive(text, "konfigurasi") ||
+           ContainsCaseInsensitive(text, "config") ||
+           ContainsCaseInsensitive(text, "provision");
+}
+
+std::string FormatCompactWifiText(const char* raw) {
+    if (raw == nullptr || raw[0] == '\0') {
         return "Wi-Fi: 192.168.4.1";
     }
-    size_t max_chars = std::min<size_t>(28, raw.size());
-    return raw.substr(0, max_chars);
+    std::string clean(raw);
+    std::replace(clean.begin(), clean.end(), '\n', ' ');
+
+    std::string low = clean;
+    std::transform(low.begin(), low.end(), low.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    auto pos_ap = low.find("xiaozhi-");
+    if (pos_ap != std::string::npos) {
+        size_t len = std::min<size_t>(13, clean.size() - pos_ap);
+        std::string out = "Wi-Fi: ";
+        out.append(clean, pos_ap, len);
+        out.append(" | 192.168.4.1");
+        return out;
+    }
+    if (clean.find("192.168.4.1") != std::string::npos) {
+        return "Wi-Fi: 192.168.4.1";
+    }
+    if (clean.size() > 28) {
+        clean.resize(28);
+    }
+    return clean;
 }
 
 }  // namespace
+
+OledDisplay::EyeExpression OledDisplay::MapEmotionToExpression(const char* emotion) {
+    if (emotion == nullptr) return EyeExpression::Neutral;
+    if (ContainsCaseInsensitive(emotion, "surpris") || ContainsCaseInsensitive(emotion, "shock") ||
+        ContainsCaseInsensitive(emotion, "wake") || ContainsCaseInsensitive(emotion, "terkejut")) {
+        return EyeExpression::Surprised;
+    }
+    if (ContainsCaseInsensitive(emotion, "listen")) {
+        return EyeExpression::Listening;
+    }
+    if (ContainsCaseInsensitive(emotion, "speak") || ContainsCaseInsensitive(emotion, "talk") ||
+        ContainsCaseInsensitive(emotion, "explain") || ContainsCaseInsensitive(emotion, "jelas")) {
+        return EyeExpression::Speaking;
+    }
+    if (ContainsCaseInsensitive(emotion, "think") || ContainsCaseInsensitive(emotion, "load")) {
+        return EyeExpression::Thinking;
+    }
+    if (ContainsCaseInsensitive(emotion, "happy") || ContainsCaseInsensitive(emotion, "joy") ||
+        ContainsCaseInsensitive(emotion, "laugh") || ContainsCaseInsensitive(emotion, "funny")) {
+        return EyeExpression::Happy;
+    }
+    if (ContainsCaseInsensitive(emotion, "sad") || ContainsCaseInsensitive(emotion, "worried") ||
+        ContainsCaseInsensitive(emotion, "cry")) {
+        return EyeExpression::Sad;
+    }
+    return EyeExpression::Neutral;
+}
+
+void OledDisplay::RenderEyes(uint32_t now_ms) {
+    if (eye_state_.left_eye == nullptr || eye_state_.right_eye == nullptr) {
+        return;
+    }
+
+    if (eye_state_.expr == EyeExpression::Surprised &&
+        eye_state_.surprised_until_ms > 0 &&
+        now_ms >= eye_state_.surprised_until_ms) {
+        eye_state_.surprised_until_ms = 0;
+        eye_state_.expr = EyeExpression::Listening;
+        eye_state_.tick = 0;
+    }
+
+    eye_state_.tick++;
+
+    // Kedip bertahap (0 -> 1 -> 2 -> 3 -> 0)
+    if (eye_state_.expr != EyeExpression::Surprised) {
+        if (eye_state_.blink_phase == 0) {
+            if (eye_state_.next_blink_ms == 0) {
+                eye_state_.next_blink_ms = now_ms + 1500 + (esp_random() % 2000);
+            } else if (now_ms >= eye_state_.next_blink_ms) {
+                eye_state_.blink_phase = 1;
+                eye_state_.blink_until_ms = now_ms + 65;
+                eye_state_.next_blink_ms = now_ms + 1600 + (esp_random() % 3000);
+            }
+        } else if (now_ms >= eye_state_.blink_until_ms) {
+            if (eye_state_.blink_phase < 3) {
+                eye_state_.blink_phase++;
+                eye_state_.blink_until_ms = now_ms + 65;
+            } else {
+                eye_state_.blink_phase = 0;
+            }
+        }
+    } else {
+        eye_state_.blink_phase = 0;
+    }
+
+    int target_h = eye_state_.base_eye_h;
+    int target_w = eye_state_.eye_w;
+    int offset_x = 0;
+    int offset_y = 0;
+    int radius = 4;
+
+    switch (eye_state_.expr) {
+        case EyeExpression::Neutral:
+            if ((esp_random() % 40) == 0) {
+                eye_state_.idle_offset_x = static_cast<int8_t>((esp_random() % 5) - 2);
+                eye_state_.idle_offset_y = static_cast<int8_t>((esp_random() % 3) - 1);
+            }
+            target_h = std::max<int>(10, eye_state_.base_eye_h - 4);
+            target_w = std::max<int>(6, (target_h * 3) / 4);
+            offset_x = eye_state_.idle_offset_x;
+            offset_y = eye_state_.idle_offset_y;
+            radius = 4;
+            break;
+
+        case EyeExpression::Surprised:
+            target_h = std::min<int>(eye_state_.box_h - 3, eye_state_.base_eye_h + 8);
+            target_w = eye_state_.eye_w + 5;
+            radius = std::min(target_h, target_w) / 2;
+            offset_y = -2;
+            break;
+
+        case EyeExpression::Listening: {
+            // Mode mendengarkan: menyipit fokus & melirik kiri-kanan
+            static constexpr int8_t x_shifts[] = {-4, -2, 0, 2, 4, 2, 0, -2};
+            static constexpr int8_t y_shifts[] = {-1, 0, -2, 0, -1, 1, 0, 1};
+            size_t idx = (eye_state_.tick / 4) % 8;
+            target_h = std::max<int>(7, eye_state_.base_eye_h - 6);
+            target_w = eye_state_.eye_w + 3;
+            offset_x = x_shifts[idx];
+            offset_y = y_shifts[idx];
+            radius = 4;
+            break;
+        }
+
+        case EyeExpression::Speaking: {
+            static constexpr int8_t h_deltas[] = {-5, 6, -2, 8, -6, 4};
+            static constexpr int8_t w_deltas[] = {3, -2, 4, -3, 2, 1};
+            static constexpr int8_t x_shifts[] = {0, -2, 2, 0, 2, -2};
+            static constexpr int8_t y_shifts[] = {-1, 1, -2, 1, 0, -1};
+            size_t idx = (eye_state_.tick / 2) % 6;
+            target_h = std::max<int>(8, std::min<int>(eye_state_.box_h - 3, eye_state_.base_eye_h + h_deltas[idx]));
+            target_w = std::max<int>(8, eye_state_.eye_w + w_deltas[idx]);
+            offset_x = x_shifts[idx];
+            offset_y = y_shifts[idx];
+            radius = (idx % 2 == 0) ? 4 : 7;
+            break;
+        }
+
+        case EyeExpression::Thinking:
+            target_h = std::max<int>(10, eye_state_.base_eye_h - 3);
+            radius = 4;
+            offset_x = ((eye_state_.tick / 7) % 2 == 0) ? -5 : 5;
+            offset_y = -1;
+            break;
+
+        case EyeExpression::Happy:
+            target_h = std::max<int>(8, eye_state_.base_eye_h - 7);
+            radius = 6;
+            offset_y = -2;
+            break;
+
+        case EyeExpression::Sad:
+            target_h = std::max<int>(10, eye_state_.base_eye_h - 4);
+            radius = 4;
+            offset_y = 2;
+            break;
+    }
+
+    int h = target_h;
+    int cur_radius = radius;
+    if (eye_state_.blink_phase == 1) {
+        h = 4;
+        cur_radius = 1;
+    } else if (eye_state_.blink_phase == 2) {
+        h = 2;
+        cur_radius = 1;
+    } else if (eye_state_.blink_phase == 3) {
+        h = 6;
+        cur_radius = 2;
+    }
+
+    if (h > eye_state_.box_h - 3) h = eye_state_.box_h - 3;
+    if (h < 2) h = 2;
+
+    int w = std::max<int>(4, target_w);
+    if (w > (eye_state_.box_w - eye_state_.gap) / 2) {
+        w = std::max<int>(4, (eye_state_.box_w - eye_state_.gap) / 2);
+    }
+
+    int center_x = eye_state_.box_w / 2;
+    int center_y = eye_state_.box_h / 2;
+
+    int left_x = center_x - (eye_state_.gap / 2) - w + offset_x;
+    int right_x = center_x + (eye_state_.gap / 2) + offset_x;
+    int y = center_y - (h / 2) + offset_y;
+
+    left_x = std::clamp<int>(left_x, 0, std::max<int>(0, eye_state_.box_w - w));
+    right_x = std::clamp<int>(right_x, 0, std::max<int>(0, eye_state_.box_w - w));
+    y = std::clamp<int>(y, 0, std::max<int>(0, eye_state_.box_h - h));
+
+    lv_obj_set_size(eye_state_.left_eye, w, h);
+    lv_obj_set_pos(eye_state_.left_eye, left_x, y);
+    lv_obj_set_style_radius(eye_state_.left_eye, cur_radius, 0);
+
+    lv_obj_set_size(eye_state_.right_eye, w, h);
+    lv_obj_set_pos(eye_state_.right_eye, right_x, y);
+    lv_obj_set_style_radius(eye_state_.right_eye, cur_radius, 0);
+}
+
+void OledDisplay::EyeTimerCallback(lv_timer_t* timer) {
+    auto* self = static_cast<OledDisplay*>(lv_timer_get_user_data(timer));
+    if (self == nullptr) {
+        return;
+    }
+    DisplayLockGuard lock(self);
+    uint32_t now_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+    self->RenderEyes(now_ms);
+}
+
+void OledDisplay::CreateEyesWidget(lv_obj_t* parent, int box_w, int box_h, int eye_w, int base_eye_h, int gap) {
+    if (parent == nullptr) return;
+
+    DestroyEyesWidget();
+
+    eye_state_.box_w = static_cast<int16_t>(box_w);
+    eye_state_.box_h = static_cast<int16_t>(box_h);
+    eye_state_.eye_w = static_cast<int16_t>(eye_w);
+    eye_state_.base_eye_h = static_cast<int16_t>(base_eye_h);
+    eye_state_.gap = static_cast<int16_t>(gap);
+    eye_state_.expr = EyeExpression::Neutral;
+    eye_state_.blink_phase = 0;
+    eye_state_.next_blink_ms = 0;
+    eye_state_.surprised_until_ms = 0;
+    eye_state_.idle_offset_x = 0;
+    eye_state_.idle_offset_y = 0;
+    eye_state_.tick = 0;
+
+    lv_obj_set_style_layout(parent, LV_LAYOUT_NONE, 0);
+    lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
+
+    auto make_eye = [&](int x, int y) {
+        lv_obj_t* obj = lv_obj_create(parent);
+        lv_obj_set_size(obj, eye_w, base_eye_h);
+        lv_obj_set_pos(obj, x, y);
+        lv_obj_set_style_bg_color(obj, lv_color_black(), 0);
+        lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, 0);
+        lv_obj_set_style_border_width(obj, 0, 0);
+        lv_obj_set_style_radius(obj, 4, 0);
+        lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
+        return obj;
+    };
+
+    int center_x = box_w / 2;
+    int center_y = box_h / 2;
+    eye_state_.left_eye = make_eye(center_x - (gap / 2) - eye_w, center_y - (base_eye_h / 2));
+    eye_state_.right_eye = make_eye(center_x + (gap / 2), center_y - (base_eye_h / 2));
+
+    eye_state_.timer = lv_timer_create(EyeTimerCallback, 90, this);
+}
+
+void OledDisplay::DestroyEyesWidget() {
+    if (eye_state_.timer != nullptr) {
+        lv_timer_del(eye_state_.timer);
+        eye_state_.timer = nullptr;
+    }
+    eye_state_.left_eye = nullptr;
+    eye_state_.right_eye = nullptr;
+}
 
 OledDisplay::OledDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
                          int width, int height, bool mirror_x, bool mirror_y)
@@ -94,14 +345,12 @@ OledDisplay::OledDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handl
 
     auto text_font = std::make_shared<LvglBuiltInFont>(&BUILTIN_TEXT_FONT);
     auto icon_font = std::make_shared<LvglBuiltInFont>(&BUILTIN_ICON_FONT);
-    auto large_icon_font = std::make_shared<LvglBuiltInFont>(&font_material_symbols_30_1);
-    auto emoji_font = std::make_shared<LvglBuiltInFont>(&font_noto_emoji_30_1);
+    auto large_icon_font = std::make_shared<LvglBuiltInFont>(&font_awesome_30_1);
 
     auto dark_theme = new LvglTheme("dark");
     dark_theme->set_text_font(text_font);
     dark_theme->set_icon_font(icon_font);
     dark_theme->set_large_icon_font(large_icon_font);
-    dark_theme->set_emoji_font(emoji_font);
 
     auto& theme_manager = LvglThemeManager::GetInstance();
     theme_manager.RegisterTheme("dark", dark_theme);
@@ -148,15 +397,7 @@ OledDisplay::OledDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handl
         ESP_LOGE(TAG, "Failed to add display");
         return;
     }
-}
 
-void OledDisplay::SetupUI() {
-    if (setup_ui_called_) {
-        ESP_LOGW(TAG, "SetupUI() called multiple times, skipping duplicate call");
-        return;
-    }
-
-    Display::SetupUI();
     if (height_ == 64) {
         SetupUI_128x64();
     } else {
@@ -165,6 +406,11 @@ void OledDisplay::SetupUI() {
 }
 
 OledDisplay::~OledDisplay() {
+    {
+        DisplayLockGuard lock(this);
+        DestroyEyesWidget();
+    }
+
     if (content_ != nullptr) {
         lv_obj_del(content_);
     }
@@ -210,7 +456,6 @@ void OledDisplay::Unlock() { lvgl_port_unlock(); }
 
 void OledDisplay::ApplyAllowedTextState() {
     if (chat_message_label_ != nullptr) {
-        lv_anim_delete(chat_message_label_, nullptr);
         lv_label_set_text(chat_message_label_, "");
         lv_obj_add_flag(chat_message_label_, LV_OBJ_FLAG_HIDDEN);
     }
@@ -225,22 +470,8 @@ void OledDisplay::ApplyAllowedTextState() {
     }
 
     if (wifi_config_mode_) {
-        std::string shown = wifi_text_.empty() ? "Wi-Fi: 192.168.4.1" : wifi_text_;
-        lv_label_set_text(status_label_, shown.c_str());
-        lv_obj_remove_flag(status_label_, LV_OBJ_FLAG_HIDDEN);
-        return;
-    }
-
-    if (wifi_connecting_mode_) {
-        std::string shown = wifi_connecting_text_.empty() ? "Mau connect ke Wi-Fi..." : wifi_connecting_text_;
-        lv_label_set_text(status_label_, shown.c_str());
-        lv_obj_remove_flag(status_label_, LV_OBJ_FLAG_HIDDEN);
-        return;
-    }
-
-    if (is_listening_mode_) {
-        std::string shown = listening_text_.empty() ? "Mendengarkan..." : listening_text_;
-        lv_label_set_text(status_label_, shown.c_str());
+        const char* shown = wifi_text_.empty() ? "Wi-Fi: 192.168.4.1" : wifi_text_.c_str();
+        lv_label_set_text(status_label_, shown);
         lv_obj_remove_flag(status_label_, LV_OBJ_FLAG_HIDDEN);
         return;
     }
@@ -252,15 +483,6 @@ void OledDisplay::ApplyAllowedTextState() {
 void OledDisplay::SetChatMessage(const char* role, const char* content) {
     (void)role;
     (void)content;
-    // Subtitle dimatikan
-    DisplayLockGuard lock(this);
-    ApplyAllowedTextState();
-}
-
-void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
-    (void)role;
-    (void)content;
-    // Subtitle dimatikan
     DisplayLockGuard lock(this);
     ApplyAllowedTextState();
 }
@@ -271,28 +493,45 @@ void OledDisplay::SetStatus(const char* status) {
         return;
     }
 
-    std::string st = status;
-    std::replace(st.begin(), st.end(), '\n', ' ');
-
-    if (IsWifiConfigMessage(st)) {
-        wifi_config_mode_ = true;
-        wifi_connecting_mode_ = false;
-        is_listening_mode_ = false;
-        wifi_text_ = FormatCompactWifiText(st);
-    } else if (IsWifiConnectingMessage(st)) {
-        wifi_connecting_mode_ = true;
-        is_listening_mode_ = false;
-        wifi_connecting_text_ = "Mau connect ke Wi-Fi...";
-    } else if (IsListeningMessage(st)) {
-        wifi_connecting_mode_ = false;
-        is_listening_mode_ = true;
-        listening_text_ = "Mendengarkan...";
-    } else if (IsIdleOrActiveNonListening(st)) {
+    if (IsWifiConnectedOrHasSsid(status)) {
         wifi_config_mode_ = false;
-        wifi_connecting_mode_ = false;
-        is_listening_mode_ = false;
         wifi_text_.clear();
-        wifi_connecting_text_.clear();
+        wifi_text_.shrink_to_fit();
+    } else if (IsWifiConfigMessage(status)) {
+        wifi_config_mode_ = true;
+        wifi_text_ = FormatCompactWifiText(status);
+    }
+
+    uint32_t now_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+    if (ContainsCaseInsensitive(status, "wake") || ContainsCaseInsensitive(status, "terbangun")) {
+        eye_state_.expr = EyeExpression::Surprised;
+        eye_state_.surprised_until_ms = now_ms + 650;
+        eye_state_.tick = 0;
+        RenderEyes(now_ms);
+    } else if (ContainsCaseInsensitive(status, "listen")) {
+        if (eye_state_.expr == EyeExpression::Neutral) {
+            eye_state_.expr = EyeExpression::Surprised;
+            eye_state_.surprised_until_ms = now_ms + 350;
+            eye_state_.tick = 0;
+        } else {
+            eye_state_.surprised_until_ms = 0;
+            eye_state_.expr = EyeExpression::Listening;
+        }
+        RenderEyes(now_ms);
+    } else if (ContainsCaseInsensitive(status, "speak") || ContainsCaseInsensitive(status, "talk")) {
+        eye_state_.surprised_until_ms = 0;
+        eye_state_.expr = EyeExpression::Speaking;
+        eye_state_.tick = 0;
+        RenderEyes(now_ms);
+    } else if (ContainsCaseInsensitive(status, "think")) {
+        eye_state_.surprised_until_ms = 0;
+        eye_state_.expr = EyeExpression::Thinking;
+        eye_state_.tick = 0;
+        RenderEyes(now_ms);
+    } else if (IsWifiConnectedOrHasSsid(status)) {
+        eye_state_.surprised_until_ms = 0;
+        eye_state_.expr = EyeExpression::Neutral;
+        RenderEyes(now_ms);
     }
 
     ApplyAllowedTextState();
@@ -304,7 +543,6 @@ void OledDisplay::SetupUI_128x64() {
     auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
     auto text_font = lvgl_theme->text_font()->font();
     auto icon_font = lvgl_theme->icon_font()->font();
-    auto large_icon_font = lvgl_theme->large_icon_font()->font();
 
     auto screen = lv_screen_active();
     lv_obj_set_style_text_font(screen, text_font, 0);
@@ -316,9 +554,10 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_pad_all(container_, 0, 0);
     lv_obj_set_style_border_width(container_, 0, 0);
     lv_obj_set_style_pad_row(container_, 0, 0);
+    lv_obj_set_scrollbar_mode(container_, LV_SCROLLBAR_MODE_OFF);
 
     top_bar_ = lv_obj_create(container_);
-    lv_obj_set_size(top_bar_, LV_HOR_RES, 16);
+    lv_obj_set_size(top_bar_, LV_HOR_RES, 10);
     lv_obj_set_style_radius(top_bar_, 0, 0);
     lv_obj_set_style_bg_opa(top_bar_, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(top_bar_, 0, 0);
@@ -349,7 +588,24 @@ void OledDisplay::SetupUI_128x64() {
     lv_label_set_text(battery_label_, "");
     lv_obj_set_style_text_font(battery_label_, icon_font, 0);
 
-    status_bar_ = lv_obj_create(screen);
+    content_ = lv_obj_create(container_);
+    lv_obj_set_size(content_, LV_HOR_RES, 38);
+    lv_obj_set_scrollbar_mode(content_, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_style_radius(content_, 0, 0);
+    lv_obj_set_style_pad_all(content_, 0, 0);
+    lv_obj_set_style_border_width(content_, 0, 0);
+    lv_obj_set_style_bg_opa(content_, LV_OPA_TRANSP, 0);
+
+    content_left_ = lv_obj_create(content_);
+    lv_obj_set_size(content_left_, LV_HOR_RES, 38);
+    lv_obj_set_pos(content_left_, 0, 0);
+    lv_obj_set_style_pad_all(content_left_, 0, 0);
+    lv_obj_set_style_border_width(content_left_, 0, 0);
+    lv_obj_set_style_bg_opa(content_left_, LV_OPA_TRANSP, 0);
+
+    CreateEyesWidget(content_left_, LV_HOR_RES, 38, 28, 22, 16);
+
+    status_bar_ = lv_obj_create(container_);
     lv_obj_set_size(status_bar_, LV_HOR_RES, 16);
     lv_obj_set_style_radius(status_bar_, 0, 0);
     lv_obj_set_style_bg_opa(status_bar_, LV_OPA_TRANSP, 0);
@@ -357,7 +613,6 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_pad_all(status_bar_, 0, 0);
     lv_obj_set_scrollbar_mode(status_bar_, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_style_layout(status_bar_, LV_LAYOUT_NONE, 0);
-    lv_obj_align(status_bar_, LV_ALIGN_TOP_MID, 0, 0);
 
     notification_label_ = lv_label_create(status_bar_);
     lv_obj_set_width(notification_label_, LV_HOR_RES);
@@ -374,31 +629,12 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_align(status_label_, LV_ALIGN_CENTER, 0, 0);
     lv_obj_add_flag(status_label_, LV_OBJ_FLAG_HIDDEN);
 
-    content_ = lv_obj_create(container_);
-    lv_obj_set_scrollbar_mode(content_, LV_SCROLLBAR_MODE_OFF);
-    lv_obj_set_style_radius(content_, 0, 0);
-    lv_obj_set_style_pad_all(content_, 0, 0);
-    lv_obj_set_width(content_, LV_HOR_RES);
-    lv_obj_set_flex_grow(content_, 1);
-    lv_obj_set_flex_flow(content_, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_flex_main_place(content_, LV_FLEX_ALIGN_CENTER, 0);
-
-    content_left_ = lv_obj_create(content_);
-    lv_obj_set_size(content_left_, 32, LV_SIZE_CONTENT);
-    lv_obj_set_style_pad_all(content_left_, 0, 0);
-    lv_obj_set_style_border_width(content_left_, 0, 0);
-
-    emotion_label_ = lv_label_create(content_left_);
-    lv_obj_set_style_text_font(emotion_label_, large_icon_font, 0);
-    lv_label_set_text(emotion_label_, MATERIAL_SYMBOLS_ROBOT_2);
-    lv_obj_center(emotion_label_);
-    lv_obj_set_style_pad_top(emotion_label_, 8, 0);
-
-    content_right_ = lv_obj_create(content_);
-    lv_obj_set_size(content_right_, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    content_right_ = lv_obj_create(status_bar_);
+    lv_obj_set_size(content_right_, LV_HOR_RES, 16);
+    lv_obj_set_pos(content_right_, 0, 0);
     lv_obj_set_style_pad_all(content_right_, 0, 0);
     lv_obj_set_style_border_width(content_right_, 0, 0);
-    lv_obj_set_flex_grow(content_right_, 1);
+    lv_obj_set_style_bg_opa(content_right_, LV_OPA_TRANSP, 0);
     lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
 
     chat_message_label_ = lv_label_create(content_right_);
@@ -426,7 +662,6 @@ void OledDisplay::SetupUI_128x32() {
     auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
     auto text_font = lvgl_theme->text_font()->font();
     auto icon_font = lvgl_theme->icon_font()->font();
-    auto large_icon_font = lvgl_theme->large_icon_font()->font();
 
     auto screen = lv_screen_active();
     lv_obj_set_style_text_font(screen, text_font, 0);
@@ -439,18 +674,15 @@ void OledDisplay::SetupUI_128x32() {
     lv_obj_set_style_pad_column(container_, 0, 0);
 
     content_ = lv_obj_create(container_);
-    lv_obj_set_size(content_, 32, 32);
+    lv_obj_set_size(content_, 44, 32);
     lv_obj_set_style_pad_all(content_, 0, 0);
     lv_obj_set_style_border_width(content_, 0, 0);
     lv_obj_set_style_radius(content_, 0, 0);
 
-    emotion_label_ = lv_label_create(content_);
-    lv_obj_set_style_text_font(emotion_label_, large_icon_font, 0);
-    lv_label_set_text(emotion_label_, MATERIAL_SYMBOLS_ROBOT_2);
-    lv_obj_center(emotion_label_);
+    CreateEyesWidget(content_, 44, 32, 11, 14, 6);
 
     side_bar_ = lv_obj_create(container_);
-    lv_obj_set_size(side_bar_, width_ - 32, 32);
+    lv_obj_set_size(side_bar_, width_ - 44, 32);
     lv_obj_set_flex_flow(side_bar_, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_all(side_bar_, 0, 0);
     lv_obj_set_style_border_width(side_bar_, 0, 0);
@@ -458,7 +690,7 @@ void OledDisplay::SetupUI_128x32() {
     lv_obj_set_style_pad_row(side_bar_, 0, 0);
 
     status_bar_ = lv_obj_create(side_bar_);
-    lv_obj_set_size(status_bar_, width_ - 32, 16);
+    lv_obj_set_size(status_bar_, width_ - 44, 16);
     lv_obj_set_style_radius(status_bar_, 0, 0);
     lv_obj_set_flex_flow(status_bar_, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_all(status_bar_, 0, 0);
@@ -490,7 +722,7 @@ void OledDisplay::SetupUI_128x32() {
     lv_obj_set_style_text_font(battery_label_, icon_font, 0);
 
     chat_message_label_ = lv_label_create(side_bar_);
-    lv_obj_set_size(chat_message_label_, width_ - 32, LV_SIZE_CONTENT);
+    lv_obj_set_size(chat_message_label_, width_ - 44, LV_SIZE_CONTENT);
     lv_obj_set_style_pad_left(chat_message_label_, 2, 0);
     lv_label_set_text(chat_message_label_, "");
     lv_obj_add_flag(chat_message_label_, LV_OBJ_FLAG_HIDDEN);
@@ -498,42 +730,22 @@ void OledDisplay::SetupUI_128x32() {
     ApplyAllowedTextState();
 }
 
-bool OledDisplay::SetEmotion(const char* emotion) {
-    auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
-    const char* utf8 = noto_emoji_get_utf8(emotion);
-    const lv_font_t* emotion_font = lvgl_theme->emoji_font()->font();
-    if (utf8 == nullptr) {
-        utf8 = material_symbols_get_utf8(emotion);
-        emotion_font = lvgl_theme->large_icon_font()->font();
-    }
+void OledDisplay::SetEmotion(const char* emotion) {
     DisplayLockGuard lock(this);
 
-    if (emotion != nullptr) {
-        std::string low_em = ToLowerAscii(emotion);
-        if (low_em.find("listen") != std::string::npos) {
-            wifi_connecting_mode_ = false;
-            is_listening_mode_ = true;
-            listening_text_ = "Mendengarkan...";
-            ApplyAllowedTextState();
-        } else if (low_em.find("neutral") != std::string::npos ||
-                   low_em.find("think") != std::string::npos ||
-                   low_em.find("speak") != std::string::npos) {
-            is_listening_mode_ = false;
-            ApplyAllowedTextState();
-        }
+    eye_state_.expr = MapEmotionToExpression(emotion);
+    uint32_t now_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+
+    if (eye_state_.expr == EyeExpression::Surprised) {
+        eye_state_.surprised_until_ms = now_ms + 650;
+        eye_state_.tick = 0;
+    } else {
+        eye_state_.surprised_until_ms = 0;
+        eye_state_.tick = 0;
     }
 
-    if (emotion_label_ == nullptr) {
-        return false;
-    }
-    if (utf8 != nullptr) {
-        lv_obj_set_style_text_font(emotion_label_, emotion_font, 0);
-        lv_label_set_text(emotion_label_, utf8);
-        return true;
-    }
-    lv_obj_set_style_text_font(emotion_label_, lvgl_theme->emoji_font()->font(), 0);
-    lv_label_set_text(emotion_label_, NOTO_EMOJI_NEUTRAL);
-    return false;
+    RenderEyes(now_ms);
+    ApplyAllowedTextState();
 }
 
 void OledDisplay::SetTheme(Theme* theme) {
@@ -544,17 +756,4 @@ void OledDisplay::SetTheme(Theme* theme) {
 
     auto screen = lv_screen_active();
     lv_obj_set_style_text_font(screen, text_font, 0);
-}
-
-void OledDisplay::SetPowerSaveMode(bool on) {
-    if (panel_) {
-        static constexpr char kPowerSaveDisplayOffKey[] = "ps_display_off";
-        static_assert(sizeof(kPowerSaveDisplayOffKey) <= NVS_KEY_NAME_MAX_SIZE,
-                      "NVS key name must fit in 15 characters");
-        Settings settings("wifi", false);
-        if (settings.GetBool(kPowerSaveDisplayOffKey, false)) {
-            esp_lcd_panel_disp_on_off(panel_, !on);
-        }
-    }
-    LvglDisplay::SetPowerSaveMode(on);
 }

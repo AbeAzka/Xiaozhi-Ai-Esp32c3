@@ -1,6 +1,6 @@
 /**
  * ESP32-C3 with INMP441 Microphone, MAX98357A Speaker, and SSD1306 OLED
- * 
+ *
  * Wiring:
  * GPIO 5 - BCLK (shared by mic and speaker)
  * GPIO 6 - WS/LRC (shared by mic and speaker)
@@ -56,7 +56,7 @@ private:
         boot_button_.OnPressUp([this]() {
             Application::GetInstance().StopListening();
         });
-        
+
         // Click during startup to enter WiFi config mode
         boot_button_.OnClick([this]() {
             auto& app = Application::GetInstance();
@@ -70,23 +70,7 @@ private:
             app.SetDeviceState(kDeviceStateStarting);
             EnterWifiConfigMode();
         });
-
     }
-
-    // void InitializeButtons() {
-    //     boot_button_.OnClick([this]() {
-    //         auto& app = Application::GetInstance();
-    //         if (app.GetDeviceState() == kDeviceStateStarting) {
-    //             EnterWifiConfigMode();
-    //             return;
-    //         }
-    //         app.ToggleChatState();
-    //     });
-
-    //     boot_button_.OnDoubleClick([this]() {
-    //         EnterWifiConfigMode();
-    //     });
-    // }
 
 public:
     Esp32c3Inmp441Board() : boot_button_(BOOT_BUTTON_GPIO) {
@@ -96,22 +80,20 @@ public:
         ESP_LOGI(TAG, "  DIN:  GPIO %d (Mic)", AUDIO_I2S_GPIO_DIN);
         ESP_LOGI(TAG, "  DOUT: GPIO %d (Speaker)", AUDIO_I2S_GPIO_DOUT);
         ESP_LOGI(TAG, "  Button: GPIO %d", BOOT_BUTTON_GPIO);
-        ESP_LOGI(TAG, "  OLED: SDA=%d, SCL=%d (%dx%d)", 
+        ESP_LOGI(TAG, "  OLED: SDA=%d, SCL=%d (%dx%d)",
                  DISPLAY_SDA_PIN, DISPLAY_SCL_PIN, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-        
+
         InitializeI2c();
         InitializeButtons();
     }
 
     virtual AudioCodec* GetAudioCodec() override {
-        // NoAudioCodecDuplex for INMP441 mic + MAX98357A speaker
-        // Uses same I2S bus with shared BCLK/WS
         static NoAudioCodecDuplex audio_codec(
-            AUDIO_INPUT_SAMPLE_RATE, 
+            AUDIO_INPUT_SAMPLE_RATE,
             AUDIO_OUTPUT_SAMPLE_RATE,
-            AUDIO_I2S_GPIO_BCLK, 
-            AUDIO_I2S_GPIO_WS, 
-            AUDIO_I2S_GPIO_DOUT, 
+            AUDIO_I2S_GPIO_BCLK,
+            AUDIO_I2S_GPIO_WS,
+            AUDIO_I2S_GPIO_DOUT,
             AUDIO_I2S_GPIO_DIN
         );
         return &audio_codec;
@@ -119,17 +101,16 @@ public:
 
     virtual Display* GetDisplay() override {
         static Display* display = nullptr;
-        
+
         if (display == nullptr) {
-            // Try to initialize SSD1306 OLED - first try 0x3C, then 0x3D
             uint8_t i2c_addresses[] = {0x3C, 0x3D};
             esp_lcd_panel_io_handle_t panel_io = nullptr;
             esp_lcd_panel_handle_t panel = nullptr;
-            
+
             for (int i = 0; i < 2; i++) {
                 uint8_t addr = i2c_addresses[i];
                 ESP_LOGI(TAG, "Trying OLED at I2C address 0x%02X", addr);
-                
+
                 esp_lcd_panel_io_i2c_config_t io_config = {
                     .dev_addr = addr,
                     .on_color_trans_done = nullptr,
@@ -144,7 +125,7 @@ public:
                     },
                     .scl_speed_hz = 400000,
                 };
-                
+
                 if (esp_lcd_new_panel_io_i2c(i2c_bus_, &io_config, &panel_io) != ESP_OK) {
                     continue;
                 }
@@ -157,13 +138,13 @@ public:
                     },
                     .vendor_config = nullptr,
                 };
-                
+
                 if (esp_lcd_new_panel_ssd1306(panel_io, &panel_config, &panel) != ESP_OK) {
                     esp_lcd_panel_io_del(panel_io);
                     panel_io = nullptr;
                     continue;
                 }
-                
+
                 if (esp_lcd_panel_reset(panel) != ESP_OK ||
                     esp_lcd_panel_init(panel) != ESP_OK ||
                     esp_lcd_panel_disp_on_off(panel, true) != ESP_OK) {
@@ -173,17 +154,15 @@ public:
                     panel_io = nullptr;
                     continue;
                 }
-                
-                // Success!
+
                 ESP_LOGI(TAG, "OLED initialized at address 0x%02X", addr);
-                display = new OledDisplay(panel_io, panel, 
-                                          DISPLAY_WIDTH, DISPLAY_HEIGHT, 
+                display = new OledDisplay(panel_io, panel,
+                                          DISPLAY_WIDTH, DISPLAY_HEIGHT,
                                           DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y);
                 break;
             }
-            
+
             if (display == nullptr) {
-                // OLED not found, use no display
                 ESP_LOGW(TAG, "OLED not found, continuing without display");
                 static NoDisplay no_display;
                 display = &no_display;

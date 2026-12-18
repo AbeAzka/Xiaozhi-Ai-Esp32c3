@@ -1,0 +1,165 @@
+Command: cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Espressif\tools\python\v5.5.7\venv\Scripts\python.exe -DESP_PLATFORM=1 -DCCACHE_ENABLE=1 D:\ARDUINO\AI\xiaozhi-ai-esp32-c3
+-- Component directory C:/esp/v5.5.7/esp-idf/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- ccache will be used for faster recompilation
+-- Building ESP-IDF components for target esp32c3
+NOTICE: Processing 1 dependencies:
+NOTICE: [1/1] idf (5.5.7)
+NOTICE: Skipping optional dependency: espressif/esp_h264
+NOTICE: Skipping optional dependency: espressif/esp_ipa
+NOTICE: Skipping optional dependency: espressif/usb
+NOTICE: Skipping optional dependency: espressif/usb_host_uvc
+NOTICE: Skipping optional dependency: espressif/esp_lcd_st7701
+NOTICE: Skipping optional dependency: espressif/esp_lcd_st7796
+NOTICE: Skipping optional dependency: txp666/otto-emoji-gif-component
+NOTICE: Skipping optional dependency: wvirgil123/sscma_client
+NOTICE: Skipping optional dependency: waveshare/esp_lcd_jd9365_10_1
+NOTICE: Skipping optional dependency: waveshare/esp_lcd_st7703
+NOTICE: Skipping optional dependency: espressif/esp32_p4_function_ev_board
+NOTICE: Skipping optional dependency: espressif/esp_lcd_ili9881c
+NOTICE: Skipping optional dependency: espressif/esp_lcd_ek79007
+NOTICE: Skipping optional dependency: espressif/esp_hosted
+NOTICE: Skipping optional dependency: espressif/esp_wifi_remote
+NOTICE: Skipping optional dependency: llgok/cpp_bus_driver
+NOTICE: Skipping optional dependency: espressif/bmi270_sensor
+NOTICE: 
+Following dependencies have new versions available:
+Dependency "espressif/mdns": "1.15.1" -> "1.16.1"
+Dependency "espressif/mqtt": "1.1.0" -> "1.2.0"
+Consider running "idf.py update-dependencies" to update your lock file.
+NOTICE: Processing 51 dependencies:
+NOTICE: [1/51] 78/esp-ml307 (3.5.3)
+NOTICE: [2/51] 78/esp-opus (1.0.5)
+NOTICE: [3/51] 78/esp-opus-encoder (2.4.1)
+NOTICE: [4/51] 78/esp-wifi-connect (3.0.2)
+NOTICE: [5/51] 78/esp_lcd_nv3023 (1.0.1)
+NOTICE: [6/51] 78/xiaozhi-fonts (1.5.5)
+NOTICE: [7/51] espfriends/servo_dog_ctrl (0.1.9)
+NOTICE: [8/51] espressif/adc_battery_estimation (0.2.2)
+NOTICE: [9/51] espressif/adc_mic (0.2.3)
+NOTICE: [10/51] espressif/button (4.1.7)
+NOTICE: [11/51] espressif/cjson (1.7.19~2)
+NOTICE: [12/51] espressif/cmake_utilities (0.5.3)
+NOTICE: [13/51] espressif/dl_fft (0.8.0)
+NOTICE: [14/51] espressif/esp-dsp (1.6.0)
+NOTICE: [15/51] espressif/esp-sr (2.2.2)
+NOTICE: [16/51] espressif/esp_cam_sensor (1.5.2)
+NOTICE: [17/51] espressif/esp_codec_dev (1.5.4)
+NOTICE: [18/51] espressif/esp_image_effects (1.2.2)
+NOTICE: [19/51] espressif/esp_io_expander (1.2.1)
+NOTICE: [20/51] espressif/esp_io_expander_tca9554 (2.0.0)
+NOTICE: [21/51] espressif/esp_io_expander_tca95xx_16bit (2.0.2)
+NOTICE: [22/51] espressif/esp_lcd_axs15231b (1.0.1~1)
+NOTICE: [23/51] espressif/esp_lcd_gc9a01 (2.0.1)
+NOTICE: [24/51] espressif/esp_lcd_ili9341 (1.2.0)
+NOTICE: [25/51] espressif/esp_lcd_panel_io_additions (1.0.1~1)
+NOTICE: [26/51] espressif/esp_lcd_spd2010 (1.0.2)
+NOTICE: [27/51] espressif/esp_lcd_st77916 (1.0.1)
+NOTICE: [28/51] espressif/esp_lcd_touch (1.2.1)
+NOTICE: [29/51] espressif/esp_lcd_touch_cst816s (1.1.2)
+NOTICE: [30/51] espressif/esp_lcd_touch_ft5x06 (1.0.7)
+NOTICE: [31/51] espressif/esp_lcd_touch_gt1151 (1.1.1)
+NOTICE: [32/51] espressif/esp_lcd_touch_gt911 (1.2.2)
+NOTICE: [33/51] espressif/esp_lcd_touch_st7123 (1.0.2)
+NOTICE: [34/51] espressif/esp_lvgl_port (2.6.3)
+NOTICE: [35/51] espressif/esp_mmap_assets (2.0.1)
+NOTICE: [36/51] espressif/esp_new_jpeg (0.6.1)
+NOTICE: [37/51] espressif/esp_sccb_intf (1.1.0)
+NOTICE: [38/51] espressif/esp_video (1.3.1)
+NOTICE: [39/51] espressif/freetype (2.15.0)
+NOTICE: [40/51] espressif/knob (1.1.0)
+NOTICE: [41/51] espressif/led_strip (3.0.3)
+NOTICE: [42/51] espressif/mdns (1.15.1)
+NOTICE: [43/51] espressif/mqtt (1.1.0)
+NOTICE: [44/51] espressif/servo (0.1.0)
+NOTICE: [45/51] espressif2022/esp_emote_gfx (2.0.0)
+NOTICE: [46/51] espressif2022/image_player (1.1.1)
+NOTICE: [47/51] lvgl/lvgl (9.3.0)
+NOTICE: [48/51] tny-robotics/sh1106-esp-idf (1.0.2)
+NOTICE: [49/51] waveshare/esp_lcd_sh8601 (1.0.2)
+NOTICE: [50/51] waveshare/esp_lcd_touch_cst9217 (1.0.4)
+NOTICE: [51/51] idf (5.5.7)
+NOTICE: Skipping optional dependency: espressif/esp_lcd_st7701
+NOTICE: Skipping optional dependency: espressif/esp_lcd_st7796
+NOTICE: Skipping optional dependency: txp666/otto-emoji-gif-component
+NOTICE: Skipping optional dependency: wvirgil123/sscma_client
+NOTICE: Skipping optional dependency: waveshare/esp_lcd_jd9365_10_1
+NOTICE: Skipping optional dependency: waveshare/esp_lcd_st7703
+NOTICE: Skipping optional dependency: espressif/esp32_p4_function_ev_board
+NOTICE: Skipping optional dependency: espressif/esp_lcd_ili9881c
+NOTICE: Skipping optional dependency: espressif/esp_lcd_ek79007
+NOTICE: Skipping optional dependency: espressif/esp_hosted
+NOTICE: Skipping optional dependency: espressif/esp_wifi_remote
+NOTICE: Skipping optional dependency: llgok/cpp_bus_driver
+NOTICE: Skipping optional dependency: espressif/bmi270_sensor
+NOTICE: Skipping optional dependency: espressif/esp_h264
+NOTICE: Skipping optional dependency: espressif/esp_ipa
+NOTICE: Skipping optional dependency: espressif/usb
+NOTICE: Skipping optional dependency: espressif/usb_host_uvc
+NOTICE: espressif__mqtt overrides mqtt since "project_managed_components" type got higher priority than "idf_components"
+-- Project sdkconfig file D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/sdkconfig
+Loading defaults file D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/sdkconfig.defaults...
+D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/sdkconfig.defaults:32 CONFIG_NEWLIB_NANO_FORMAT was replaced with CONFIG_LIBC_NEWLIB_NANO_FORMAT 
+Loading defaults file D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/sdkconfig.defaults.esp32c3...
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/riscv/ld/rom.api.ld
+-- USING O3
+-- App "xiaozhi" version: 2.1.0
+-- Adding linker script D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/esp-idf/esp_system/ld/memory.ld
+-- Adding linker script D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.api.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.bt_funcs.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.libgcc.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.version.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_master.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_50.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_smp.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_dtm.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_test.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_scan.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.eco3.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.eco3_bt_funcs.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.libc.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.newlib.ld
+-- Adding linker script C:/esp/v5.5.7/esp-idf/components/soc/esp32c3/ld/esp32c3.peripherals.ld
+-- ESP_LCD_NV3023: 1.0.1
+-- ADC_BATTERY_ESTIMATION: 0.2.2
+-- ADC_MIC: 0.2.3
+-- BUTTON: 4.1.7
+-- ESP_LCD_AXS15231B: 1.0.1
+-- ESP_LCD_GC9A01: 2.0.1
+-- ESP_LCD_ILI9341: 1.2.0
+-- ESP_LCD_PANEL_IO_ADDITIONS: 1.0.1
+-- ESP_LCD_SPD2010: 1.0.2
+-- ESP_LCD_ST77916: 1.0.1
+-- ESP_LCD_TOUCH_ST7123: 1.0.2
+-- LVGL version: 9.3.0
+-- ESP_MMAP_ASSETS: 2.0.1
+-- ESP_CAM_SENSOR: 1.5.2
+-- ESP_VIDEO: 1.3.1
+-- KNOB: 1.1.0
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR) 
+-- Could NOT find PNG (missing: PNG_LIBRARY PNG_PNG_INCLUDE_DIR) 
+-- Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR) 
+-- ESP_LCD_SH8601: 1.0.2
+-- Default assets build configured: D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/generated_assets.bin
+-- Generated default assets flash configured: D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build/generated_assets.bin -> assets partition
+-- Component idf::main will be linked with -Wl,--whole-archive
+-- Components: 78__esp-ml307 78__esp-opus 78__esp-opus-encoder 78__esp-wifi-connect 78__esp_lcd_nv3023 78__xiaozhi-fonts app_trace app_update bootloader bootloader_support bt cmock console cxx driver efuse esp-tls esp_adc esp_app_format esp_bootloader_format esp_coex esp_common esp_driver_ana_cmpr esp_driver_bitscrambler esp_driver_cam esp_driver_dac esp_driver_gpio esp_driver_gptimer esp_driver_i2c esp_driver_i2s esp_driver_isp esp_driver_jpeg esp_driver_ledc esp_driver_mcpwm esp_driver_parlio esp_driver_pcnt esp_driver_ppa esp_driver_rmt esp_driver_sdio esp_driver_sdm esp_driver_sdmmc esp_driver_sdspi esp_driver_spi esp_driver_touch_sens esp_driver_tsens esp_driver_twai esp_driver_uart esp_driver_usb_serial_jtag esp_eth esp_event esp_gdbstub esp_hal_ieee802154 esp_hid esp_http_client esp_http_server esp_https_ota esp_https_server esp_hw_support esp_lcd esp_local_ctrl esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_system esp_timer esp_vfs_console esp_wifi espcoredump espfriends__servo_dog_ctrl espressif2022__esp_emote_gfx espressif2022__image_player espressif__adc_battery_estimation espressif__adc_mic espressif__button espressif__cjson espressif__cmake_utilities espressif__dl_fft espressif__esp-dsp espressif__esp-sr espressif__esp_cam_sensor espressif__esp_codec_dev espressif__esp_image_effects espressif__esp_io_expander espressif__esp_io_expander_tca9554 espressif__esp_io_expander_tca95xx_16bit espressif__esp_lcd_axs15231b espressif__esp_lcd_gc9a01 espressif__esp_lcd_ili9341 espressif__esp_lcd_panel_io_additions espressif__esp_lcd_spd2010 espressif__esp_lcd_st77916 espressif__esp_lcd_touch espressif__esp_lcd_touch_cst816s espressif__esp_lcd_touch_ft5x06 espressif__esp_lcd_touch_gt1151 espressif__esp_lcd_touch_gt911 espressif__esp_lcd_touch_st7123 espressif__esp_lvgl_port espressif__esp_mmap_assets espressif__esp_new_jpeg espressif__esp_sccb_intf espressif__esp_video espressif__freetype espressif__knob espressif__led_strip espressif__mdns espressif__mqtt espressif__servo esptool_py fatfs freertos hal heap http_parser idf_test ieee802154 json log lvgl__lvgl lwip main mbedtls newlib nvs_flash nvs_sec_provider openthread partition_table protobuf-c protocomm pthread riscv rt sdmmc soc spi_flash spiffs tcp_transport tny-robotics__sh1106-esp-idf ulp unity usb vfs waveshare__esp_lcd_sh8601 waveshare__esp_lcd_touch_cst9217 wear_levelling wifi_provisioning wpa_supplicant
+-- Component paths: D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__esp-ml307 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__esp-opus D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__esp-opus-encoder D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__esp-wifi-connect D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__esp_lcd_nv3023 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/78__xiaozhi-fonts C:/esp/v5.5.7/esp-idf/components/app_trace C:/esp/v5.5.7/esp-idf/components/app_update C:/esp/v5.5.7/esp-idf/components/bootloader C:/esp/v5.5.7/esp-idf/components/bootloader_support C:/esp/v5.5.7/esp-idf/components/bt C:/esp/v5.5.7/esp-idf/components/cmock C:/esp/v5.5.7/esp-idf/components/console C:/esp/v5.5.7/esp-idf/components/cxx C:/esp/v5.5.7/esp-idf/components/driver C:/esp/v5.5.7/esp-idf/components/efuse C:/esp/v5.5.7/esp-idf/components/esp-tls C:/esp/v5.5.7/esp-idf/components/esp_adc C:/esp/v5.5.7/esp-idf/components/esp_app_format C:/esp/v5.5.7/esp-idf/components/esp_bootloader_format C:/esp/v5.5.7/esp-idf/components/esp_coex C:/esp/v5.5.7/esp-idf/components/esp_common C:/esp/v5.5.7/esp-idf/components/esp_driver_ana_cmpr C:/esp/v5.5.7/esp-idf/components/esp_driver_bitscrambler C:/esp/v5.5.7/esp-idf/components/esp_driver_cam C:/esp/v5.5.7/esp-idf/components/esp_driver_dac C:/esp/v5.5.7/esp-idf/components/esp_driver_gpio C:/esp/v5.5.7/esp-idf/components/esp_driver_gptimer C:/esp/v5.5.7/esp-idf/components/esp_driver_i2c C:/esp/v5.5.7/esp-idf/components/esp_driver_i2s C:/esp/v5.5.7/esp-idf/components/esp_driver_isp C:/esp/v5.5.7/esp-idf/components/esp_driver_jpeg C:/esp/v5.5.7/esp-idf/components/esp_driver_ledc C:/esp/v5.5.7/esp-idf/components/esp_driver_mcpwm C:/esp/v5.5.7/esp-idf/components/esp_driver_parlio C:/esp/v5.5.7/esp-idf/components/esp_driver_pcnt C:/esp/v5.5.7/esp-idf/components/esp_driver_ppa C:/esp/v5.5.7/esp-idf/components/esp_driver_rmt C:/esp/v5.5.7/esp-idf/components/esp_driver_sdio C:/esp/v5.5.7/esp-idf/components/esp_driver_sdm C:/esp/v5.5.7/esp-idf/components/esp_driver_sdmmc C:/esp/v5.5.7/esp-idf/components/esp_driver_sdspi C:/esp/v5.5.7/esp-idf/components/esp_driver_spi C:/esp/v5.5.7/esp-idf/components/esp_driver_touch_sens C:/esp/v5.5.7/esp-idf/components/esp_driver_tsens C:/esp/v5.5.7/esp-idf/components/esp_driver_twai C:/esp/v5.5.7/esp-idf/components/esp_driver_uart C:/esp/v5.5.7/esp-idf/components/esp_driver_usb_serial_jtag C:/esp/v5.5.7/esp-idf/components/esp_eth C:/esp/v5.5.7/esp-idf/components/esp_event C:/esp/v5.5.7/esp-idf/components/esp_gdbstub C:/esp/v5.5.7/esp-idf/components/esp_hal_ieee802154 C:/esp/v5.5.7/esp-idf/components/esp_hid C:/esp/v5.5.7/esp-idf/components/esp_http_client C:/esp/v5.5.7/esp-idf/components/esp_http_server C:/esp/v5.5.7/esp-idf/components/esp_https_ota C:/esp/v5.5.7/esp-idf/components/esp_https_server C:/esp/v5.5.7/esp-idf/components/esp_hw_support C:/esp/v5.5.7/esp-idf/components/esp_lcd C:/esp/v5.5.7/esp-idf/components/esp_local_ctrl C:/esp/v5.5.7/esp-idf/components/esp_mm C:/esp/v5.5.7/esp-idf/components/esp_netif C:/esp/v5.5.7/esp-idf/components/esp_netif_stack C:/esp/v5.5.7/esp-idf/components/esp_partition C:/esp/v5.5.7/esp-idf/components/esp_phy C:/esp/v5.5.7/esp-idf/components/esp_pm C:/esp/v5.5.7/esp-idf/components/esp_psram C:/esp/v5.5.7/esp-idf/components/esp_ringbuf C:/esp/v5.5.7/esp-idf/components/esp_rom C:/esp/v5.5.7/esp-idf/components/esp_security C:/esp/v5.5.7/esp-idf/components/esp_system C:/esp/v5.5.7/esp-idf/components/esp_timer C:/esp/v5.5.7/esp-idf/components/esp_vfs_console C:/esp/v5.5.7/esp-idf/components/esp_wifi C:/esp/v5.5.7/esp-idf/components/espcoredump D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espfriends__servo_dog_ctrl D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif2022__esp_emote_gfx D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif2022__image_player D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__adc_battery_estimation D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__adc_mic D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__button D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__cjson D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__cmake_utilities D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__dl_fft D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp-dsp D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp-sr D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_cam_sensor D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_codec_dev D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_image_effects D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_io_expander D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_io_expander_tca9554 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_io_expander_tca95xx_16bit D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_axs15231b D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_gc9a01 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_ili9341 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_panel_io_additions D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_spd2010 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_st77916 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch_cst816s D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch_ft5x06 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch_gt1151 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch_gt911 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lcd_touch_st7123 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_lvgl_port D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_mmap_assets D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_new_jpeg D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_sccb_intf D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__esp_video D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__freetype D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__knob D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__led_strip D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__mdns D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__mqtt D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/espressif__servo C:/esp/v5.5.7/esp-idf/components/esptool_py C:/esp/v5.5.7/esp-idf/components/fatfs C:/esp/v5.5.7/esp-idf/components/freertos C:/esp/v5.5.7/esp-idf/components/hal C:/esp/v5.5.7/esp-idf/components/heap C:/esp/v5.5.7/esp-idf/components/http_parser C:/esp/v5.5.7/esp-idf/components/idf_test C:/esp/v5.5.7/esp-idf/components/ieee802154 C:/esp/v5.5.7/esp-idf/components/json C:/esp/v5.5.7/esp-idf/components/log D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/lvgl__lvgl C:/esp/v5.5.7/esp-idf/components/lwip D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/main C:/esp/v5.5.7/esp-idf/components/mbedtls C:/esp/v5.5.7/esp-idf/components/newlib C:/esp/v5.5.7/esp-idf/components/nvs_flash C:/esp/v5.5.7/esp-idf/components/nvs_sec_provider C:/esp/v5.5.7/esp-idf/components/openthread C:/esp/v5.5.7/esp-idf/components/partition_table C:/esp/v5.5.7/esp-idf/components/protobuf-c C:/esp/v5.5.7/esp-idf/components/protocomm C:/esp/v5.5.7/esp-idf/components/pthread C:/esp/v5.5.7/esp-idf/components/riscv C:/esp/v5.5.7/esp-idf/components/rt C:/esp/v5.5.7/esp-idf/components/sdmmc C:/esp/v5.5.7/esp-idf/components/soc C:/esp/v5.5.7/esp-idf/components/spi_flash C:/esp/v5.5.7/esp-idf/components/spiffs C:/esp/v5.5.7/esp-idf/components/tcp_transport D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/tny-robotics__sh1106-esp-idf C:/esp/v5.5.7/esp-idf/components/ulp C:/esp/v5.5.7/esp-idf/components/unity C:/esp/v5.5.7/esp-idf/components/usb C:/esp/v5.5.7/esp-idf/components/vfs D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/waveshare__esp_lcd_sh8601 D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/managed_components/waveshare__esp_lcd_touch_cst9217 C:/esp/v5.5.7/esp-idf/components/wear_levelling C:/esp/v5.5.7/esp-idf/components/wifi_provisioning C:/esp/v5.5.7/esp-idf/components/wpa_supplicant
+-- Configuring done (30.9s)
+-- Generating done (4.6s)
+-- Build files have been written to: D:/ARDUINO/AI/xiaozhi-ai-esp32-c3/build

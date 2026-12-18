@@ -1639,7 +1639,7 @@
     "SR_MN_EN_NONE": true,
     "SR_NSN_WEBRTC": true,
     "SR_VADN_WEBRTC": true,
-    "SR_WN_WN9S_HIESP": true,
+    "SR_WN_WN9S_HIESP": false,
     "SR_WN_WN9S_HIJASON": true,
     "SR_WN_WN9S_HILEXIN": false,
     "SR_WN_WN9S_NIHAOXIAOZHI": false,
