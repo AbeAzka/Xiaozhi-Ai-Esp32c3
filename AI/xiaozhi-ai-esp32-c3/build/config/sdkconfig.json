@@ -1243,7 +1243,7 @@
     "PARTITION_TABLE_TWO_OTA": false,
     "PARTITION_TABLE_TWO_OTA_LARGE": false,
     "PM_ENABLE": false,
-    "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP": true,
+    "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP": false,
     "PM_SLEEP_FUNC_IN_IRAM": false,
     "PM_SLP_IRAM_OPT": false,
     "PTHREAD_STACK_MIN": 768,

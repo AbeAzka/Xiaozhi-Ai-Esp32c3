@@ -313,8 +313,7 @@ void Application::HandleActivationDoneEvent() {
     // Release OTA object after activation is complete
     ota_.reset();
     auto& board = Board::GetInstance();
-    board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
-}
+    board.SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE); // UBAH DARI LOW_POWER
 
 void Application::ActivationTask() {
     // Create OTA object for activation process
@@ -374,7 +373,7 @@ void Application::CheckAssetsVersion() {
             }).detach();
         });
 
-        board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
+        board.SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE); // UBAH DARI LOW_POWER
         vTaskDelay(pdMS_TO_TICKS(1000));
 
         if (!success) {
@@ -506,7 +505,7 @@ void Application::InitializeProtocol() {
     });
     
     protocol_->OnAudioChannelClosed([this, &board]() {
-        board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
+        board.SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE); // UBAH DARI LOW_POWER
         Schedule([this]() {
             auto display = Board::GetInstance().GetDisplay();
             display->SetChatMessage("system", "");

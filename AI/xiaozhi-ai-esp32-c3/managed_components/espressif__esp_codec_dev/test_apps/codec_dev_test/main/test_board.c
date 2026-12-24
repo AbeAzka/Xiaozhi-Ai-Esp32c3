@@ -190,7 +190,7 @@ static int ut_i2s_init(uint8_t port, codec_i2s_pin_t *i2s_pin, i2s_clock_src_t c
         .channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT,
         .communication_format = I2S_COMM_FORMAT_STAND_I2S,
         .intr_alloc_flags = ESP_INTR_FLAG_LEVEL2 | ESP_INTR_FLAG_IRAM,
-        .dma_buf_count = 2,
+        .dma_buf_count = 4,
         .dma_buf_len = 128,
         .use_apll = true,
         .tx_desc_auto_clear = true,
