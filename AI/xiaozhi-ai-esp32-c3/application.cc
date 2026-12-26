@@ -727,7 +727,7 @@ void Application::HandleStartListeningEvent() {
                 return;
             }
         }
-
+        play_popup_on_listening_ = true;          // tambahkan baris ini
         SetListeningMode(kListeningModeManualStop);
     } else if (state == kDeviceStateSpeaking) {
         AbortSpeaking(kAbortReasonNone);
